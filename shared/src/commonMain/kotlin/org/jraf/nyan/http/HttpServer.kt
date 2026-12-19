@@ -70,6 +70,7 @@ class HttpServer {
         embeddedServer(
           factory = CIO,
           port = PORT,
+          host = "127.0.0.1",
           parentCoroutineContext = exceptionHandler,
           module = {
             install(DefaultHeaders) {
