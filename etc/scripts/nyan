@@ -25,7 +25,7 @@ set_state() {
     --output /dev/null \
     --request POST \
     --header 'content-type: application/json' \
-    --url 'http://localhost:2026/graphql' \
+    --url 'http://127.0.0.1:2026/graphql' \
     --data "$body"
 }
 
