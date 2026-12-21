@@ -29,6 +29,11 @@ kotlin {
   }
 }
 
+interface SigningServices {
+  @get:Inject
+  val execOperations: ExecOperations
+}
+
 fun registerMacAppBundle(architecture: String) {
   val architectureName = architecture.lowercase()
   val version = rootProject.version.toString()
@@ -66,6 +71,18 @@ fun registerMacAppBundle(architecture: String) {
     from(rootProject.layout.projectDirectory.dir("etc/scripts")) {
       into("Contents/Resources/scripts")
       filePermissions { unix("755") }
+    }
+
+    // Sign the complete bundle so the signature includes Info.plist and uses CFBundleIdentifier.
+    val signing = objects.newInstance<SigningServices>()
+    doLast {
+      val path = appBundle.get().asFile.absolutePath
+      signing.execOperations.exec {
+        commandLine("/usr/bin/codesign", "--force", "--sign", "-", path)
+      }
+      signing.execOperations.exec {
+        commandLine("/usr/bin/codesign", "--verify", "--strict", path)
+      }
     }
   }
 

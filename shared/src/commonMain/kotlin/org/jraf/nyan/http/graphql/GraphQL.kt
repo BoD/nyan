@@ -89,8 +89,8 @@ class Mutation(
     logd("setBusy: process=$process")
     busyIds.value = busyIds.value.filter { it.processId.value != processId }.toSet() + process
 
-    coroutineScope.launch {
-      for (client in forwardClients) {
+    for (client in forwardClients) {
+      coroutineScope.launch {
         client.setBusy(process)
       }
     }
@@ -102,8 +102,8 @@ class Mutation(
     logd("setIdle: processId=$processId")
     busyIds.value = busyIds.value.filter { it.processId.value != processId }.toSet()
 
-    coroutineScope.launch {
-      for (client in forwardClients) {
+    for (client in forwardClients) {
+      coroutineScope.launch {
         client.setIdle(processId)
       }
     }
@@ -114,8 +114,8 @@ class Mutation(
   fun setAllIdle(): Result {
     busyIds.value = emptySet()
 
-    coroutineScope.launch {
-      for (client in forwardClients) {
+    for (client in forwardClients) {
+      coroutineScope.launch {
         client.setAllIdle()
       }
     }

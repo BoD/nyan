@@ -10,6 +10,7 @@
   <key>CFBundleShortVersionString</key><string>@VERSION@</string>
   <key>CFBundleVersion</key><string>@VERSION@</string>
   <key>NSHumanReadableCopyright</key><string>Copyright (C) 2026-present Benoit 'BoD' Lubek (BoD@JRAF.org)</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Nyan forwards busy and idle updates to devices on your local network.</string>
   <key>LSUIElement</key><true/>
 </dict>
 </plist>
