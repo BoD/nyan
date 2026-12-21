@@ -25,8 +25,12 @@
 
 package org.jraf.nyan.settings
 
+import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readString
+import kotlinx.serialization.json.Json
+import org.jraf.klibnanolog.logd
 import org.jraf.klibnanolog.logw
 import org.jraf.nyan.util.getHomeDirectory
 import org.jraf.nyan.util.getResourcePath
@@ -36,6 +40,7 @@ private val busyImageRegex = Regex("busy-\\d{2}\\.png")
 class Settings {
   private val settingsDirectory = Path(getHomeDirectory(), ".nyan")
   private val settingsImageDirectory = Path(settingsDirectory, "images")
+  private val settingsConfigFile = Path(settingsDirectory, "config.json")
 
   private val resourcesImageDirectory by lazy {
     val imageResourcePath = getResourcePath("images")
@@ -70,9 +75,15 @@ class Settings {
       .sortedBy { it.name }
   }
 
-  init {
-    ensureInitialized()
+  val config: Config by lazy {
+    if (SystemFileSystem.exists(settingsConfigFile)) {
+      Json.decodeFromString(settingsConfigFile.readString())
+    } else {
+      Config(forwardUrls = emptyList())
+    }.also {
+      logd("Forward URLs: ${it.forwardUrls}")
+    }
   }
-
-  private fun ensureInitialized() {}
 }
+
+fun Path.readString(): String = SystemFileSystem.source(this).buffered().use { it.readString() }

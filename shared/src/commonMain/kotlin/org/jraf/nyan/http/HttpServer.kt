@@ -42,21 +42,23 @@ import kotlinx.coroutines.withContext
 import org.jraf.klibnanolog.logd
 import org.jraf.nyan.VERSION
 import org.jraf.nyan.app.Process
-import org.jraf.nyan.graphql.NyanExecutableSchemaBuilder
+import org.jraf.nyan.graphql.backend.NyanExecutableSchemaBuilder
 import org.jraf.nyan.http.graphql.Mutation
 import org.jraf.nyan.http.graphql.Query
+import org.jraf.nyan.settings.Settings
 
-class HttpServer {
+class HttpServer(private val settings: Settings) {
   companion object {
     const val PORT = 2026
   }
 
   val busyProcesses = MutableStateFlow(emptySet<Process>())
+  val forwardClients: List<HttpClient> = settings.config.forwardUrls.map { HttpClient(it) }
 
   private val executableSchema: ExecutableSchema by lazy {
     NyanExecutableSchemaBuilder()
       .queryRoot { Query(busyProcesses) }
-      .mutationRoot { Mutation(busyProcesses) }
+      .mutationRoot { Mutation(busyIds = busyProcesses, forwardClients = forwardClients) }
       .build()
   }
 

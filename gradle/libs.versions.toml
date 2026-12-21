@@ -6,12 +6,16 @@ ktor = "3.6.3"
 klibnanolog = "1.3.0"
 kotlinx-io = "0.9.3"
 apollo-execution = "0.1.3-SNAPSHOT"
+apollo = "5.2.0"
 ksp = "2.3.16"
+kotlinx-serialization = "1.11.0"
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 apollo-execution = { id = "com.apollographql.execution", version.ref = "apollo-execution" }
+apollo = { id = "com.apollographql.apollo", version.ref = "apollo" }
+kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 [libraries]
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
@@ -22,3 +26,5 @@ klibnanolog = { group = "org.jraf.klibnanolog", name = "klibnanolog", version.re
 kotlinx-io-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-io-core", version.ref = "kotlinx-io" }
 apollo-execution-runtime = { group = "com.apollographql.execution", name = "apollo-execution-runtime", version.ref = "apollo-execution" }
 apollo-execution-ktor = { group = "com.apollographql.execution", name = "apollo-execution-ktor", version.ref = "apollo-execution" }
+apollo-runtime = { group = "com.apollographql.apollo", name = "apollo-runtime", version.ref = "apollo" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }

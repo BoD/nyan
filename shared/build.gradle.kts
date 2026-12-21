@@ -2,6 +2,8 @@ plugins {
   alias(libs.plugins.kotlin.multiplatform)
   alias(libs.plugins.ksp)
   alias(libs.plugins.apollo.execution)
+  alias(libs.plugins.apollo)
+  alias(libs.plugins.kotlinx.serialization)
 }
 
 val generateVersionKtTask: TaskProvider<Task> = tasks.register("generateVersionKt") {
@@ -41,6 +43,8 @@ kotlin {
         implementation(libs.apollo.execution.ktor)
         implementation(libs.klibnanolog)
         implementation(libs.kotlinx.io.core)
+        implementation(libs.apollo.runtime)
+        implementation(libs.kotlinx.serialization.json)
       }
     }
     commonTest {
@@ -53,11 +57,16 @@ kotlin {
 
 apolloExecution {
   service("nyan") {
-    packageName = "org.jraf.nyan.graphql"
+    packageName.set("org.jraf.nyan.graphql.backend")
     schemaFile.set(file("src/commonMain/graphql/schema.graphqls"))
   }
 }
 
+apollo {
+  service("nyan") {
+    packageName.set("org.jraf.nyan.graphql.client")
+  }
+}
 
 tasks.configureEach {
   if (name.startsWith("kspKotlin", ignoreCase = true)) {

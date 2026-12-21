@@ -45,8 +45,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class App {
   private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
-  private val httpServer = HttpServer()
   private val settings = Settings()
+  private val httpServer = HttpServer(settings)
   private lateinit var tray: Tray
 
   private var busyAnimationJob: Job? = null

@@ -30,8 +30,13 @@ import com.apollographql.execution.annotation.GraphQLDefault
 import com.apollographql.execution.annotation.GraphQLMutation
 import com.apollographql.execution.annotation.GraphQLQuery
 import com.apollographql.execution.annotation.GraphQLScalar
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import org.jraf.klibnanolog.logd
+import org.jraf.nyan.http.HttpClient
 
 @GraphQLScalar(StringCoercing::class)
 typealias ProcessId = String
@@ -68,7 +73,12 @@ class Query(
 }
 
 @GraphQLMutation
-class Mutation(private val busyIds: MutableStateFlow<Set<org.jraf.nyan.app.Process>>) {
+class Mutation(
+  private val busyIds: MutableStateFlow<Set<org.jraf.nyan.app.Process>>,
+  private val forwardClients: List<HttpClient>,
+) {
+  private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+
   fun setBusy(
     processId: ProcessId,
 
@@ -78,17 +88,38 @@ class Mutation(private val busyIds: MutableStateFlow<Set<org.jraf.nyan.app.Proce
     val process = org.jraf.nyan.app.Process(org.jraf.nyan.app.ProcessId(processId), description)
     logd("setBusy: process=$process")
     busyIds.value = busyIds.value.filter { it.processId.value != processId }.toSet() + process
+
+    coroutineScope.launch {
+      for (client in forwardClients) {
+        client.setBusy(process)
+      }
+    }
+
     return Success(processId = processId)
   }
 
   fun setIdle(processId: ProcessId): Result {
     logd("setIdle: processId=$processId")
     busyIds.value = busyIds.value.filter { it.processId.value != processId }.toSet()
+
+    coroutineScope.launch {
+      for (client in forwardClients) {
+        client.setIdle(processId)
+      }
+    }
+
     return Success(processId = processId)
   }
 
   fun setAllIdle(): Result {
     busyIds.value = emptySet()
+
+    coroutineScope.launch {
+      for (client in forwardClients) {
+        client.setAllIdle()
+      }
+    }
+
     return Success(processId = null)
   }
 }
